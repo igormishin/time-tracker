@@ -470,6 +470,77 @@
 
   .hidden { display: none !important; }
 
+  /* Habits */
+  .h-daynav { display: flex; align-items: center; gap: 2px; margin: 0 0 12px; }
+  .h-date { color: var(--muted); font-size: 13px; flex: 1; min-width: 0; }
+  .h-nav { width: 32px; height: 32px; border-radius: 8px; flex: none; color: var(--text); font-size: 22px; line-height: 1; }
+  .h-nav:disabled { opacity: 0.25; }
+  .h-back { flex: none; font-size: 12px; color: var(--accent); padding: 4px 6px; }
+  .h-card {
+    position: relative; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 12px 11px 18px; margin-bottom: 8px; overflow: hidden;
+  }
+  .h-card::before {
+    content: ''; position: absolute; left: 8px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px;
+    background: var(--c);
+  }
+  .h-top { display: flex; align-items: center; gap: 10px; }
+  .h-id { flex: 1; min-width: 0; }
+  .h-name { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-kicker { display: block; margin-top: 1px; font-size: 11px; font-weight: 500; color: #fb7185; }
+  .h-num { margin-top: 2px; display: flex; align-items: baseline; gap: 6px; position: relative; }
+  .h-n {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 34px; font-weight: 500; letter-spacing: -0.05em; line-height: 1;
+    font-variant-numeric: tabular-nums; color: var(--text-strong);
+  }
+  .h-n.zero-up { color: var(--muted); }
+  .h-n.zero-down { color: #38bdf8; }
+  .h-n.slip { color: #fb7185; }
+  .h-n.bump { animation: h-bump .32s ease; }
+  @keyframes h-bump { 40% { transform: scale(1.07); } }
+  .h-unit { font-size: 13px; color: var(--muted); }
+  .h-floater {
+    position: absolute; left: 0; top: -2px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px; font-weight: 500; pointer-events: none;
+    animation: h-float .7s ease forwards;
+  }
+  @keyframes h-float { from { opacity: 1; transform: translateY(4px); } to { opacity: 0; transform: translateY(-18px); } }
+  .h-actions { display: flex; gap: 6px; flex: none; }
+  .h-step {
+    height: 40px; min-width: 40px; padding: 0 8px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+    color: var(--text); font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums;
+  }
+  .h-step.up { background: var(--accent); border-color: transparent; color: #fff; }
+  .h-step:disabled { opacity: 0.3; }
+  .h-spark { margin-top: 12px; }
+  .h-spark svg, .h-chart svg { display: block; width: 100%; height: auto; }
+  .h-caption { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .h-add {
+    width: 100%; margin-top: 8px; padding: 12px;
+    border: 1px dashed var(--border-strong); border-radius: 12px;
+    color: var(--muted); font-size: 13.5px;
+  }
+  .h-note { margin: 8px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .h-chart {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 8px 10px 10px;
+  }
+  .h-chart + .h-chart { margin-top: 8px; }
+  .h-lg { margin: 2px 0 4px; display: flex; flex-direction: column; gap: 6px; }
+  .h-lg-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .h-lg-row i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .h-lg-row .nm { flex: 1; min-width: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-lg-row .vl { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--muted); flex: none; }
+  .h-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .h-chip { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); font-size: 13px; color: var(--text); }
+  .h-chip.on { border-color: var(--accent); color: #fff; background: color-mix(in srgb, var(--accent) 28%, var(--surface-2)); }
+  .h-hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.4; }
+  .h-err { color: #fca5a5; font-size: 13px; line-height: 1.4; }
+
   /* Pre-render decision: если есть сессия в localStorage — не показываем gate */
   html.authed #gate { display: none !important; }
   html:not(.authed) #app { display: none !important; }
@@ -542,6 +613,21 @@
     </div>
   </section>
 
+  <!-- HABITS TAB -->
+  <section id="tab-habits" class="hidden">
+    <div class="h-daynav">
+      <button type="button" class="h-nav" id="habit-prev" aria-label="Предыдущий день">‹</button>
+      <div class="h-date" id="habit-date"></div>
+      <button type="button" class="h-back hidden" id="habit-back">сегодня</button>
+      <button type="button" class="h-nav" id="habit-next" aria-label="Следующий день">›</button>
+    </div>
+    <div class="range-switch" id="habit-switch">
+      <button type="button" data-hview="today">Сегодня</button>
+      <button type="button" data-hview="month">Месяц</button>
+    </div>
+    <div id="habit-screen"></div>
+  </section>
+
   <!-- STATS TAB -->
   <section id="tab-stats" class="hidden">
     <div class="range-switch">
@@ -609,6 +695,9 @@
     <button class="tab active" data-tab="track" onclick="switchTab('track')" aria-label="Трекер">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
     </button>
+    <button class="tab" data-tab="habits" onclick="switchTab('habits')" aria-label="Привычки">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>
+    </button>
     <button class="tab" data-tab="stats" onclick="switchTab('stats')" aria-label="Статистика">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19V3"/></svg>
     </button>
@@ -644,6 +733,45 @@
   </div>
 </div>
 
+<div id="habit-modal" class="modal-bg hidden" onclick="if(event.target===this) closeHabitSheet()">
+  <div class="modal">
+    <h3 class="modal-title"><span>Новая привычка</span><button type="button" onclick="closeHabitSheet()">Закрыть</button></h3>
+    <div class="field">
+      <label for="habit-name">Название</label>
+      <input id="habit-name" placeholder="Например, вода" />
+    </div>
+    <div class="field">
+      <label>Категория</label>
+      <div class="h-chips" id="habit-cats"></div>
+      <input id="habit-newcat" class="hidden" placeholder="Название категории" style="margin-top:8px;" />
+    </div>
+    <div class="field">
+      <label>График</label>
+      <div class="h-chips" id="habit-pairs"></div>
+      <p class="h-hint" id="habit-pair-hint"></p>
+    </div>
+    <div class="field">
+      <label>Тип</label>
+      <div class="range-switch" id="habit-type">
+        <button type="button" data-hpol="up">Растить</button>
+        <button type="button" data-hpol="down">Сокращать</button>
+      </div>
+    </div>
+    <p class="h-hint" id="habit-type-hint"></p>
+    <div class="field">
+      <label for="habit-unit">Единица</label>
+      <input id="habit-unit" placeholder="раз, порция, страница" />
+    </div>
+    <div class="field">
+      <label for="habit-amounts">Варианты количества</label>
+      <input id="habit-amounts" value="1" placeholder="20, 30, 35" />
+      <p class="h-hint">Каждое число — отдельная кнопка.</p>
+    </div>
+    <p class="h-err hidden" id="habit-form-error"></p>
+    <button class="btn" type="button" onclick="saveHabit()">Добавить</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* =========================================================
@@ -666,6 +794,8 @@ let state = {
   active: null,    // {id, catId, start}
   lastCatId: null, // последняя запущенная категория — для кнопки «Старт» в шторке
   warnMinutes: 25,
+  habits: [],
+  habitsError: null,
 };
 
 let currentTab = 'track';
@@ -1666,12 +1796,14 @@ function switchTab(t) {
   currentTab = t;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   document.getElementById('tab-track').classList.toggle('hidden', t !== 'track');
+  document.getElementById('tab-habits').classList.toggle('hidden', t !== 'habits');
   document.getElementById('tab-stats').classList.toggle('hidden', t !== 'stats');
   document.getElementById('tab-history').classList.toggle('hidden', t !== 'history');
   document.getElementById('tab-settings').classList.toggle('hidden', t !== 'settings');
   if (t === 'stats') setRange(currentRange);
   if (t === 'history') renderHistory();
   if (t === 'track') renderGrid();
+  if (t === 'habits') renderHabits();
   if (t === 'settings') openSettings();
   // Скрываем bottom-nav scrolling artifacts
   window.scrollTo(0, 0);
@@ -1742,6 +1874,8 @@ function loadCache() {
     state.active = c.active || null;
     state.lastCatId = c.lastCatId || null;
     state.warnMinutes = c.warnMinutes || 25;
+    state.habits = c.habits || [];
+    state.habitsError = null;
     if (!state.lastCatId) {
       try { state.lastCatId = localStorage.getItem('tracker.lastCatId'); } catch (e) {}
     }
@@ -1757,6 +1891,7 @@ function saveCache() {
       active: state.active,
       lastCatId: state.lastCatId,
       warnMinutes: state.warnMinutes,
+      habits: state.habits,
     }));
   } catch {}
 }
@@ -1811,6 +1946,8 @@ async function applySession(s) {
     state.active = null;
     state.lastCatId = null;
     state.warnMinutes = 25;
+    state.habits = [];
+    state.habitsError = null;
     try {
       localStorage.removeItem(CACHE_KEY);
       localStorage.removeItem(QUEUE_KEY);
@@ -1913,6 +2050,8 @@ async function loadAll() {
     const recent = state.entries.find(e => catById(e.catId));
     if (recent) rememberCategory(recent.catId);
   }
+  try { await loadHabits(); }
+  catch (e) { state.habitsError = e.message || String(e); console.warn('habits:', e); }
 }
 
 /* ---------- Offline-first mutation queue ---------- */
@@ -2044,11 +2183,16 @@ let realtimeRetries = 0;
 function setupRealtime() {
   if (realtime) { try { sb.removeChannel(realtime); } catch {} }
   realtimeWasOpen = false;
-  realtime = sb.channel('user-data-' + Date.now())
+  let ch = sb.channel('user-data-' + Date.now())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, () => syncSoon())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'entries' },    () => syncSoon())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' },   () => syncSoon())
-    .subscribe((status) => {
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' },   () => syncSoon());
+  if (!state.habitsError) {
+    ch = ch
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'habits' },     () => syncSoon())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'habit_logs' }, () => syncSoon());
+  }
+  realtime = ch.subscribe((status) => {
       if (status === 'SUBSCRIBED') { realtimeWasOpen = true; realtimeRetries = 0; return; }
       if (realtimeWasOpen && (status === 'CHANNEL_ERROR' || status === 'CLOSED' || status === 'TIMED_OUT')) {
         realtimeWasOpen = false;
@@ -2078,6 +2222,7 @@ function syncSoon() {
     }
     try { await loadAll(); saveCache(); } catch(e) { console.warn('syncSoon loadAll failed:', e); return; }
     if (currentTab === 'track')   renderGrid();
+    if (currentTab === 'habits')  renderHabits();
     if (currentTab === 'stats')   renderStats();
     if (currentTab === 'history') renderHistory();
     shadeSync();
@@ -2364,6 +2509,560 @@ function shadeInit() {
     }
   });
 }
+
+/* ---------- Habits ---------- */
+const HABIT_SPAN = 30;
+let habitView = 'today';
+let habitCursor = startOfDay(new Date());
+let habitBump = null;
+const habitUndo = {};
+let habitSheetPol = 'up';
+let habitSheetCat = '';
+let habitSheetNew = false;
+let habitSheetWith = null;
+
+const HABIT_WD = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+const HABIT_MO = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const HABIT_HINTS = {
+  up: 'День входит в серию, если добавлено хотя бы что-то. Ноль сегодня серию не рвёт — день ещё открыт.',
+  down: 'В серию входят дни на нуле. Любое число больше нуля обрывает полосу.',
+};
+
+function habitShift(d, n) {
+  const x = startOfDay(d);
+  x.setDate(x.getDate() + n);
+  return x;
+}
+function habitToday() { return startOfDay(new Date()); }
+function isoDate(d) {
+  const x = startOfDay(d);
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+}
+function habitStamp(d) { return d.getDate() + '.' + (d.getMonth() + 1); }
+function habitLong(d) { return HABIT_WD[d.getDay()] + ', ' + d.getDate() + ' ' + HABIT_MO[d.getMonth()]; }
+function habitOnToday() { return isoDate(habitCursor) === isoDate(habitToday()); }
+function habitOldest() { return habitShift(habitToday(), -(HABIT_SPAN - 1)); }
+function habitWindow() {
+  const out = [];
+  for (let i = HABIT_SPAN - 1; i >= 0; i--) out.push(habitShift(habitToday(), -i));
+  return out;
+}
+function habitUid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+function habitFmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
+function habitPlural(n, u) {
+  const n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return u.one;
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return u.few;
+  return u.many;
+}
+function habitDaysWord(n) {
+  const n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return 'день';
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return 'дня';
+  return 'дней';
+}
+function habitById(id) { return state.habits.find(h => h.id === id); }
+function habitAmounts(h) { return h.amounts && h.amounts.length ? h.amounts : [1]; }
+function habitUnit(h) { return Math.min(...habitAmounts(h)); }
+function habitParseAmounts(raw) {
+  const out = [];
+  for (const part of String(raw).split(/[,;\s]+/)) {
+    const n = Math.round(Number(part));
+    if (n > 0 && !out.includes(n)) out.push(n);
+  }
+  return out;
+}
+function habitParseAmountsCol(v) {
+  if (Array.isArray(v)) return v.map(Number).filter(n => n > 0);
+  if (typeof v === 'string') return v.replace(/[{}]/g, '').split(',').map(Number).filter(n => n > 0);
+  return [1];
+}
+function habitLog(h, date) {
+  const key = isoDate(date);
+  return (h.logs || []).find(l => String(l.day).slice(0, 10) === key) || null;
+}
+function habitValue(h, date) {
+  const log = habitLog(h, date);
+  return log ? Number(log.amount) || 0 : null;
+}
+function habitRow(h) {
+  return {
+    id: h.id,
+    user_id: session.user.id,
+    name: h.name,
+    category: h.category,
+    polarity: h.polarity,
+    color: h.color,
+    unit_one: h.unit.one,
+    unit_few: h.unit.few,
+    unit_many: h.unit.many,
+    amounts: h.amounts,
+    pair_with: h.pairWith || null,
+    position: h.position,
+  };
+}
+function habitSetAmount(h, date, amount) {
+  const key = isoDate(date);
+  amount = Math.max(0, amount);
+  let log = habitLog(h, date);
+  if (!log) {
+    log = { id: habitUid(), day: key, amount };
+    h.logs.push(log);
+    mutate({ op: 'insert', table: 'habit_logs', payload: {
+      id: log.id, user_id: session.user.id, habit_id: h.id, day: key, amount,
+    }});
+  } else if (log.amount !== amount) {
+    log.amount = amount;
+    mutate({ op: 'update', table: 'habit_logs', payload: { amount }, where: { id: log.id } });
+  }
+  saveCache();
+}
+function habitAdd(h, step) {
+  const key = isoDate(habitCursor);
+  if (!habitUndo[h.id]) habitUndo[h.id] = {};
+  if (!habitUndo[h.id][key]) habitUndo[h.id][key] = [];
+  habitUndo[h.id][key].push(step);
+  habitSetAmount(h, habitCursor, (habitValue(h, habitCursor) || 0) + step);
+  habitBump = { id: h.id, delta: step };
+  renderHabits();
+}
+function habitCanUndo(h) {
+  const key = isoDate(habitCursor);
+  const list = (habitUndo[h.id] && habitUndo[h.id][key]) || [];
+  return list.length > 0 || (habitValue(h, habitCursor) || 0) > 0;
+}
+function habitUndoTap(h) {
+  const key = isoDate(habitCursor);
+  const cur = habitValue(h, habitCursor) || 0;
+  const list = (habitUndo[h.id] && habitUndo[h.id][key]) || [];
+  if (!list.length && cur <= 0) return;
+  const step = list.length ? list.pop() : Math.min(habitUnit(h), cur);
+  if (!step) return;
+  habitSetAmount(h, habitCursor, cur - step);
+  habitBump = { id: h.id, delta: -step };
+  renderHabits();
+}
+function habitStreak(h) {
+  const today = habitToday();
+  const raw = habitValue(h, today);
+  const shown = raw == null && h.polarity === 'down' ? 0 : raw;
+  if (h.polarity === 'down' && shown > 0) {
+    let prev = 0;
+    for (let i = 1; i < 60; i++) {
+      const v = habitValue(h, habitShift(today, -i));
+      if (v == null || v > 0) break;
+      prev++;
+    }
+    return { n: 0, open: false, broken: true, prev };
+  }
+  const open = h.polarity === 'up' && (raw == null || raw === 0);
+  let n = 0;
+  for (let i = open ? 1 : 0; i < 60; i++) {
+    let v = habitValue(h, habitShift(today, -i));
+    if (v == null && i === 0 && h.polarity === 'down') v = 0;
+    if (v == null) break;
+    const good = h.polarity === 'up' ? v > 0 : v === 0;
+    if (!good) break;
+    n++;
+  }
+  return { n, open, broken: false, prev: 0 };
+}
+function habitCaption(h, s) {
+  if (s.broken) {
+    return s.prev > 0 ? `серия остановилась · было ${s.prev} ${habitDaysWord(s.prev)}` : 'серия остановилась';
+  }
+  if (!habitOnToday()) {
+    if (!s.n) return 'серии нет';
+    return h.polarity === 'down' ? `${s.n} ${habitDaysWord(s.n)} подряд на нуле` : `${s.n} ${habitDaysWord(s.n)} подряд`;
+  }
+  if (s.open) return s.n > 0 ? `${s.n} ${habitDaysWord(s.n)} подряд · сегодня ещё можно` : 'сегодня ещё можно';
+  if (!s.n) return 'серии нет';
+  if (h.polarity === 'down') return `${s.n} ${habitDaysWord(s.n)} подряд на нуле`;
+  return `${s.n} ${habitDaysWord(s.n)} подряд`;
+}
+function habitNumClass(h) {
+  const v = habitValue(h, habitCursor) || 0;
+  if (h.polarity === 'down') return v === 0 ? 'zero-down' : 'slip';
+  if (v === 0) return 'zero-up';
+  return '';
+}
+function habitGroups() {
+  const sorted = state.habits.slice().sort((a, b) => a.position - b.position);
+  const names = [];
+  for (const h of sorted) if (!names.includes(h.category)) names.push(h.category);
+  return names.map(name => ({ name, items: sorted.filter(h => h.category === name) }));
+}
+function habitMate(h, items) {
+  if (!h.pairWith) return null;
+  const p = items.find(x => x.id === h.pairWith);
+  if (!p || p.pairWith !== h.id) return null;
+  return p;
+}
+function habitCharts(items) {
+  const seen = new Set();
+  const charts = [];
+  for (const h of items) {
+    if (seen.has(h.id)) continue;
+    seen.add(h.id);
+    const p = habitMate(h, items);
+    if (p) seen.add(p.id);
+    charts.push(p ? [h, p] : [h]);
+  }
+  return charts;
+}
+function habitCompress(v, unit) {
+  if (v <= 0) return 0;
+  const sets = v / unit;
+  return Math.min(1, Math.pow(sets, 0.45) / Math.pow(6, 0.45));
+}
+function habitPeriodSum(h, dates) {
+  let sum = 0;
+  for (const d of dates) {
+    const v = habitValue(h, d);
+    if (v != null) sum += v;
+  }
+  return sum;
+}
+function habitSVG(series, opts) {
+  const list = Array.isArray(series) ? series : [series];
+  const dates = opts.dates;
+  const plotH = opts.plotH;
+  const gutter = 34;
+  const W = 360;
+  const padR = 4;
+  const axisH = opts.showDates ? 16 : 0;
+  const H = plotH + axisH;
+  const slot = (W - gutter - padR) / dates.length;
+  const base = plotH - 1;
+  const units = list.map(habitUnit);
+  const sameUnit = units.every(u => u === units[0]);
+  const unit = units[0];
+  const usable = plotH - 12;
+  const n = list.length;
+  let s = `<line x1="${gutter}" y1="${base}" x2="${W - padR}" y2="${base}" stroke="rgba(255,255,255,0.16)"/>`;
+  const ticks = [{ sets: 0, label: '0' }, { sets: 1, label: sameUnit ? String(unit) : '1×' }];
+  if (opts.fullTick) ticks.push({ sets: 6, label: sameUnit ? String(unit * 6) : '6×' });
+  for (const t of ticks) {
+    const yy = t.sets === 0 ? base : base - habitCompress(unit * t.sets, unit) * usable;
+    const textY = Math.max(8, t.sets === 0 ? base - 3 : yy + 3);
+    s += `<text x="${gutter - 6}" y="${textY.toFixed(1)}" text-anchor="end" fill="#8b8e98" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9">${t.label}</text>`;
+    if (t.sets === 1) {
+      s += `<line x1="${gutter}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 3"/>`;
+    }
+  }
+  dates.forEach((d, i) => {
+    if (isoDate(d) === isoDate(habitCursor)) {
+      s += `<rect x="${(gutter + i * slot).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${base}" fill="rgba(94,106,210,0.16)"/>`;
+    }
+    list.forEach((h, hi) => {
+      const v = habitValue(h, d);
+      let x, w;
+      if (n === 1) {
+        x = gutter + i * slot + slot * 0.22;
+        w = Math.max(2, slot * 0.56);
+      } else {
+        const inner = slot * 0.86;
+        const gap = 1.1;
+        w = Math.max(1.5, (inner - gap * (n - 1)) / n);
+        x = gutter + i * slot + (slot - inner) / 2 + hi * (w + gap);
+      }
+      if (v == null || v <= 0) {
+        if (v === 0 && isoDate(d) === isoDate(habitToday()) && h.polarity === 'up') {
+          const bh = Math.max(4, usable * 0.16);
+          s += `<rect x="${x.toFixed(1)}" y="${(base - bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="none" stroke="${h.color}" stroke-width="1" stroke-dasharray="1.4 1.2"/>`;
+        }
+        return;
+      }
+      const bh = Math.max(2.5, habitCompress(v, habitUnit(h)) * usable);
+      s += `<rect x="${x.toFixed(1)}" y="${(base - bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${h.color}"></rect>`;
+    });
+    if (opts.pick) {
+      s += `<rect data-hday="${isoDate(d)}" x="${(gutter + i * slot).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${plotH}" fill="rgba(0,0,0,0.001)"/>`;
+    }
+  });
+  if (opts.showDates) {
+    [0, Math.round((dates.length - 1) / 2), dates.length - 1].forEach((i, k) => {
+      const anchor = k === 0 ? 'start' : k === 2 ? 'end' : 'middle';
+      const xx = k === 0 ? gutter : k === 2 ? W - padR : gutter + i * slot + slot / 2;
+      s += `<text x="${xx.toFixed(1)}" y="${H - 2}" text-anchor="${anchor}" fill="#8b8e98" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10">${habitStamp(dates[i])}</text>`;
+    });
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${s}</svg>`;
+}
+function renderHabitToday() {
+  const dates = habitWindow();
+  const html = habitGroups().map(g => {
+    const cards = g.items.map(h => {
+      const s = habitStreak(h);
+      const v = habitValue(h, habitCursor) || 0;
+      const bumped = habitBump && habitBump.id === h.id;
+      const float = bumped ? `<span class="h-floater" style="color:${h.polarity === 'up' ? '#34d399' : '#fb7185'}">${habitBump.delta > 0 ? '+' : '−'}${Math.abs(habitBump.delta)}</span>` : '';
+      const pluses = habitAmounts(h).map(step => {
+        const tone = h.polarity === 'up' ? 'h-step up' : 'h-step';
+        return `<button type="button" class="${tone}" data-hadd="${h.id}" data-hstep="${step}">+${step}</button>`;
+      }).join('');
+      const bar = h.polarity === 'up' ? h.color : '#fb7185';
+      return `<article class="h-card" style="--c:${bar}">
+        <div class="h-top">
+          <div class="h-id">
+            <div class="h-name">${escapeHtml(h.name)}</div>
+            ${h.polarity === 'down' ? '<div class="h-kicker">меньше — лучше</div>' : ''}
+            <div class="h-num"><span class="h-n ${habitNumClass(h)} ${bumped ? 'bump' : ''}">${habitFmt(v)}</span><span class="h-unit">${escapeHtml(habitPlural(v, h.unit))}</span>${float}</div>
+          </div>
+          <div class="h-actions">
+            <button type="button" class="h-step" data-hundo="${h.id}" ${habitCanUndo(h) ? '' : 'disabled'} aria-label="Уменьшить">−</button>
+            ${pluses}
+          </div>
+        </div>
+        <div class="h-spark">${habitSVG(h, { dates, showDates: true, plotH: 42, fullTick: false, pick: true })}</div>
+        <div class="h-caption">${habitCaption(h, s)}</div>
+      </article>`;
+    }).join('');
+    return `<div class="section-title">${escapeHtml(g.name)}</div>${cards}`;
+  }).join('');
+  return html + `<button type="button" class="h-add" id="habit-add-open">Новая привычка</button>`;
+}
+function renderHabitMonth() {
+  const dates = habitWindow();
+  const note = `<p class="h-note">30 дней от сегодня. Столбик открывает день. Ноль — пустой слот.</p>`;
+  const body = habitGroups().map(g => {
+    const cards = habitCharts(g.items).map(list => {
+      const legend = list.map(h => {
+        const sum = habitPeriodSum(h, dates);
+        return `<div class="h-lg-row"><i style="background:${h.color}"></i><span class="nm">${escapeHtml(h.name)}</span><span class="vl">${habitFmt(sum)} ${escapeHtml(habitPlural(sum, h.unit))}</span></div>`;
+      }).join('');
+      const plotH = list.length > 1 ? 78 : 54;
+      return `<div class="h-chart"><div class="h-lg">${legend}</div>${habitSVG(list, { dates, showDates: true, plotH, fullTick: true, pick: true })}</div>`;
+    }).join('');
+    return `<div class="section-title">${escapeHtml(g.name)}</div>${cards}`;
+  }).join('');
+  return note + body + `<button type="button" class="h-add" id="habit-add-open">Новая привычка</button>`;
+}
+function renderHabits() {
+  const today = habitToday();
+  const oldest = habitOldest();
+  if (isoDate(habitCursor) > isoDate(today)) habitCursor = today;
+  if (isoDate(habitCursor) < isoDate(oldest)) habitCursor = oldest;
+  const daily = habitView === 'today';
+  const onToday = habitOnToday();
+  document.getElementById('habit-prev').classList.toggle('hidden', !daily);
+  document.getElementById('habit-next').classList.toggle('hidden', !daily);
+  document.getElementById('habit-back').classList.toggle('hidden', !daily || onToday);
+  document.getElementById('habit-prev').disabled = isoDate(habitCursor) === isoDate(oldest);
+  document.getElementById('habit-next').disabled = onToday;
+  document.getElementById('habit-date').textContent = daily
+    ? habitLong(habitCursor)
+    : habitStamp(habitWindow()[0]) + ' — ' + habitStamp(habitWindow()[habitWindow().length - 1]);
+  document.querySelectorAll('#habit-switch button').forEach(b => {
+    b.classList.toggle('active', b.dataset.hview === habitView);
+  });
+  const screen = document.getElementById('habit-screen');
+  if (state.habitsError) {
+    const raw = state.habitsError;
+    const missing = /schema cache|does not exist|42P01/i.test(raw);
+    const text = missing
+      ? 'В базе ещё нет таблиц привычек. Их нужно создать скриптом supabase/migration_habits.sql.'
+      : 'Привычки не загрузились: ' + raw;
+    screen.innerHTML = `<p class="h-err">${escapeHtml(text)}</p>`;
+    habitBump = null;
+    return;
+  }
+  screen.innerHTML = daily ? renderHabitToday() : renderHabitMonth();
+  habitBump = null;
+}
+
+function habitFreePartners(category) {
+  return state.habits.filter(h => h.category === category && !h.pairWith);
+}
+function paintHabitCats() {
+  const names = [];
+  for (const h of state.habits) if (!names.includes(h.category)) names.push(h.category);
+  const box = document.getElementById('habit-cats');
+  box.innerHTML = names.map(n => `<button type="button" class="h-chip ${!habitSheetNew && habitSheetCat === n ? 'on' : ''}" data-hcat="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('')
+    + `<button type="button" class="h-chip ${habitSheetNew ? 'on' : ''}" data-hcat="__new">Своя</button>`;
+  document.getElementById('habit-newcat').classList.toggle('hidden', !habitSheetNew);
+  paintHabitPairs();
+}
+function paintHabitPairs() {
+  const box = document.getElementById('habit-pairs');
+  const hint = document.getElementById('habit-pair-hint');
+  const cat = habitSheetNew ? '' : habitSheetCat;
+  const free = cat ? habitFreePartners(cat) : [];
+  if (habitSheetWith && !free.some(h => h.id === habitSheetWith)) habitSheetWith = null;
+  box.innerHTML = `<button type="button" class="h-chip ${habitSheetWith ? '' : 'on'}" data-hwith="">Отдельно</button>`
+    + free.map(h => `<button type="button" class="h-chip ${habitSheetWith === h.id ? 'on' : ''}" data-hwith="${h.id}">Вместе с «${escapeHtml(h.name)}»</button>`).join('');
+  if (!cat) hint.textContent = 'В новой категории график будет один, пока не появится вторая привычка.';
+  else if (!free.length) hint.textContent = 'Свободных графиков нет: везде уже по две. Новая пойдёт отдельно.';
+  else hint.textContent = 'Максимум две на график. В списке только те, что пока одни.';
+}
+function paintHabitType() {
+  document.querySelectorAll('#habit-type button').forEach(b => {
+    b.classList.toggle('active', b.dataset.hpol === habitSheetPol);
+  });
+  document.getElementById('habit-type-hint').textContent = HABIT_HINTS[habitSheetPol];
+}
+function openHabitSheet() {
+  const names = [];
+  for (const h of state.habits) if (!names.includes(h.category)) names.push(h.category);
+  habitSheetCat = names[0] || 'Самочувствие';
+  habitSheetNew = !names.length;
+  habitSheetPol = 'up';
+  habitSheetWith = null;
+  document.getElementById('habit-name').value = '';
+  document.getElementById('habit-unit').value = '';
+  document.getElementById('habit-amounts').value = '1';
+  document.getElementById('habit-newcat').value = '';
+  document.getElementById('habit-form-error').classList.add('hidden');
+  paintHabitCats();
+  paintHabitType();
+  document.getElementById('habit-modal').classList.remove('hidden');
+  document.getElementById('habit-name').focus();
+}
+function closeHabitSheet() { document.getElementById('habit-modal').classList.add('hidden'); }
+function saveHabit() {
+  const err = document.getElementById('habit-form-error');
+  const name = document.getElementById('habit-name').value.trim();
+  const unitWord = document.getElementById('habit-unit').value.trim();
+  const amounts = habitParseAmounts(document.getElementById('habit-amounts').value);
+  const category = habitSheetNew ? document.getElementById('habit-newcat').value.trim() : habitSheetCat;
+  if (!name || !unitWord || !category || !amounts.length) {
+    err.textContent = 'Нужны название, категория, единица и хотя бы одно количество';
+    err.classList.remove('hidden');
+    return;
+  }
+  if (!session) return;
+  const partner = habitSheetWith ? state.habits.find(h => h.id === habitSheetWith && h.category === category && !h.pairWith) : null;
+  const habit = {
+    id: habitUid(),
+    name, category, polarity: habitSheetPol,
+    color: ['#34d399', '#fbbf24', '#fb7185', '#c4b5fd', '#818cf8', '#5eead4'][state.habits.length % 6],
+    unit: { one: unitWord, few: unitWord, many: unitWord },
+    amounts, pairWith: partner ? partner.id : null,
+    position: state.habits.reduce((m, h) => Math.max(m, h.position), -1) + 1,
+    logs: [],
+  };
+  state.habits.push(habit);
+  if (partner) partner.pairWith = habit.id;
+  mutate({ op: 'insert', table: 'habits', payload: habitRow(habit) });
+  if (partner) mutate({ op: 'update', table: 'habits', payload: { pair_with: habit.id }, where: { id: partner.id } });
+  saveCache();
+  closeHabitSheet();
+  habitView = 'today';
+  renderHabits();
+}
+function seedHabits() {
+  if (!session || state.habits.length) return;
+  if (queue.some(q => q.table === 'habits')) return;
+  const mk = (name, category, polarity, color, unit, amounts, position) => ({
+    id: habitUid(), name, category, polarity, color, unit, amounts,
+    pairWith: null, position, logs: [],
+  });
+  const raz = { one: 'раз', few: 'раза', many: 'раз' };
+  const push = mk('Отжимания', 'Самочувствие', 'up', '#34d399', raz, [20, 30, 35], 0);
+  const squat = mk('Приседания', 'Самочувствие', 'up', '#fbbf24', raz, [20, 30], 1);
+  const sweet = mk('Сладкое', 'Самочувствие', 'down', '#fb7185', { one: 'порция', few: 'порции', many: 'порций' }, [1, 2], 2);
+  const vape = mk('Вейп', 'Самочувствие', 'down', '#c4b5fd', { one: 'вейп', few: 'вейпа', many: 'вейпов' }, [1], 3);
+  const job = mk('Отклик на вакансию', 'Карьера', 'up', '#818cf8', { one: 'отклик', few: 'отклика', many: 'откликов' }, [1], 4);
+  push.pairWith = squat.id; squat.pairWith = push.id;
+  sweet.pairWith = vape.id; vape.pairWith = sweet.id;
+  state.habits = [push, squat, sweet, vape, job];
+  for (const h of state.habits) mutate({ op: 'insert', table: 'habits', payload: habitRow(h) });
+  saveCache();
+}
+async function loadHabits() {
+  if (!session) return;
+  if (queue.some(q => q.table === 'habits' || q.table === 'habit_logs')) {
+    if (currentTab === 'habits') renderHabits();
+    return;
+  }
+  const timed = (p, label) => Promise.race([
+    p, new Promise((_, rej) => setTimeout(() => rej(new Error('Таймаут: ' + label)), 15000))
+  ]);
+  const habitsRes = await timed(sb.from('habits').select('*').order('position'), 'habits');
+  if (habitsRes.error) {
+    state.habitsError = habitsRes.error.message;
+    if (currentTab === 'habits') renderHabits();
+    return;
+  }
+  const from = isoDate(habitShift(habitToday(), -120));
+  const logsRes = await timed(sb.from('habit_logs').select('*').gte('day', from), 'habit_logs');
+  if (logsRes.error) {
+    state.habitsError = logsRes.error.message;
+    if (currentTab === 'habits') renderHabits();
+    return;
+  }
+  state.habitsError = null;
+  const logsBy = {};
+  (logsRes.data || []).forEach(l => {
+    if (!logsBy[l.habit_id]) logsBy[l.habit_id] = [];
+    logsBy[l.habit_id].push({ id: l.id, day: String(l.day).slice(0, 10), amount: l.amount });
+  });
+  state.habits = (habitsRes.data || []).map(h => ({
+    id: h.id,
+    name: h.name,
+    category: h.category,
+    polarity: h.polarity,
+    color: h.color,
+    unit: { one: h.unit_one, few: h.unit_few, many: h.unit_many },
+    amounts: habitParseAmountsCol(h.amounts),
+    pairWith: h.pair_with,
+    position: h.position || 0,
+    logs: logsBy[h.id] || [],
+  }));
+  if (!state.habits.length) seedHabits();
+  saveCache();
+  if (currentTab === 'habits') renderHabits();
+}
+
+document.getElementById('tab-habits').addEventListener('click', (e) => {
+  const viewBtn = e.target.closest('[data-hview]');
+  const day = e.target.closest('[data-hday]');
+  const add = e.target.closest('[data-hadd]');
+  const undo = e.target.closest('[data-hundo]');
+  const open = e.target.closest('#habit-add-open');
+  if (e.target.closest('#habit-prev')) { habitCursor = habitShift(habitCursor, -1); renderHabits(); }
+  else if (e.target.closest('#habit-next')) { habitCursor = habitShift(habitCursor, 1); renderHabits(); }
+  else if (e.target.closest('#habit-back')) { habitCursor = habitToday(); renderHabits(); }
+  else if (viewBtn) { habitView = viewBtn.dataset.hview; renderHabits(); }
+  else if (day) {
+    const [y, m, d] = day.dataset.hday.split('-').map(Number);
+    habitCursor = new Date(y, m - 1, d);
+    habitView = 'today';
+    window.scrollTo(0, 0);
+    renderHabits();
+  } else if (add) {
+    const h = habitById(add.dataset.hadd);
+    if (h) habitAdd(h, Number(add.dataset.hstep));
+  } else if (undo && !undo.disabled) {
+    const h = habitById(undo.dataset.hundo);
+    if (h) habitUndoTap(h);
+  } else if (open) openHabitSheet();
+});
+document.getElementById('habit-cats').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hcat]');
+  if (!b) return;
+  if (b.dataset.hcat === '__new') habitSheetNew = true;
+  else { habitSheetNew = false; habitSheetCat = b.dataset.hcat; }
+  paintHabitCats();
+});
+document.getElementById('habit-pairs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hwith]');
+  if (!b) return;
+  habitSheetWith = b.dataset.hwith || null;
+  paintHabitPairs();
+});
+document.getElementById('habit-type').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hpol]');
+  if (!b) return;
+  habitSheetPol = b.dataset.hpol;
+  paintHabitType();
+});
 
 /* ---------- Boot ---------- */
 // Если есть кэш — показываем дашборд мгновенно, не дожидаясь сети

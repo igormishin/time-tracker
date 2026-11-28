@@ -140,3 +140,5 @@ grant  execute on function public.seed_defaults_for_user() to supabase_auth_admi
 alter publication supabase_realtime add table public.categories;
 alter publication supabase_realtime add table public.entries;
 alter publication supabase_realtime add table public.settings;
+
+-- Привычки: см. migration_habits.sql (там же grants, RLS и realtime).
