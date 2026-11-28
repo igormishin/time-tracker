@@ -478,7 +478,7 @@
   .h-back { flex: none; font-size: 12px; color: var(--accent); padding: 4px 6px; }
   .h-card {
     position: relative; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 12px 12px 11px 18px; margin-bottom: 8px; overflow: hidden;
+    border-radius: 14px; padding: 12px 12px 11px 18px; margin-bottom: 8px; overflow: visible;
   }
   .h-card::before {
     content: ''; position: absolute; left: 8px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px;
@@ -498,24 +498,41 @@
   .h-n.zero-up { color: var(--muted); }
   .h-n.zero-down { color: #38bdf8; }
   .h-n.slip { color: #fb7185; }
-  .h-n.bump { animation: h-bump .32s ease; }
-  @keyframes h-bump { 40% { transform: scale(1.07); } }
-  .h-unit { font-size: 13px; color: var(--muted); }
-  .h-floater {
-    position: absolute; left: 0; top: -2px;
-    font-family: "JetBrains Mono", ui-monospace, monospace;
-    font-size: 13px; font-weight: 500; pointer-events: none;
-    animation: h-float .7s ease forwards;
+  .h-n.bump { animation: h-bump .45s ease; transform-origin: left center; }
+  @keyframes h-bump {
+    0% { transform: scale(1); }
+    28% { transform: scale(1.28); }
+    100% { transform: scale(1); }
   }
-  @keyframes h-float { from { opacity: 1; transform: translateY(4px); } to { opacity: 0; transform: translateY(-18px); } }
+  .h-unit { font-size: 13px; color: var(--muted); }
   .h-actions { display: flex; gap: 6px; flex: none; }
   .h-step {
+    position: relative;
     height: 40px; min-width: 40px; padding: 0 8px; border-radius: 10px;
     background: var(--surface-2); border: 1px solid var(--border-strong);
     color: var(--text); font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums;
   }
   .h-step.up { background: var(--accent); border-color: transparent; color: #fff; }
   .h-step:disabled { opacity: 0.3; }
+  .h-step.hit { animation: h-hit .42s ease; }
+  @keyframes h-hit {
+    0% { transform: scale(1); filter: brightness(1); }
+    30% { transform: scale(0.88); filter: brightness(1.75); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  .h-floater {
+    position: absolute; left: 50%; top: 0; z-index: 6;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 22px; font-weight: 700; line-height: 1; color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,.9);
+    pointer-events: none; white-space: nowrap;
+    animation: h-float .8s ease forwards;
+  }
+  @keyframes h-float {
+    0% { opacity: 0; transform: translate(-50%, 8px) scale(.6); }
+    16% { opacity: 1; transform: translate(-50%, -10px) scale(1.25); }
+    100% { opacity: 0; transform: translate(-50%, -42px) scale(1); }
+  }
   .h-spark { margin-top: 12px; }
   .h-spark svg, .h-chart svg { display: block; width: 100%; height: auto; }
   .h-caption { margin-top: 6px; font-size: 12px; color: var(--muted); }
@@ -2802,10 +2819,11 @@ function renderHabitToday() {
       const s = habitStreak(h);
       const v = habitValue(h, habitCursor) || 0;
       const bumped = habitBump && habitBump.id === h.id;
-      const float = bumped ? `<span class="h-floater" style="color:${h.polarity === 'up' ? '#34d399' : '#fb7185'}">${habitBump.delta > 0 ? '+' : '−'}${Math.abs(habitBump.delta)}</span>` : '';
       const pluses = habitAmounts(h).map(step => {
         const tone = h.polarity === 'up' ? 'h-step up' : 'h-step';
-        return `<button type="button" class="${tone}" data-hadd="${h.id}" data-hstep="${step}">+${step}</button>`;
+        const hit = bumped && habitBump.delta === step;
+        const float = hit ? `<span class="h-floater">+${step}</span>` : '';
+        return `<button type="button" class="${tone}${hit ? ' hit' : ''}" data-hadd="${h.id}" data-hstep="${step}">${float}+${step}</button>`;
       }).join('');
       const bar = h.polarity === 'up' ? h.color : '#fb7185';
       return `<article class="h-card" style="--c:${bar}">
@@ -2813,7 +2831,7 @@ function renderHabitToday() {
           <div class="h-id">
             <div class="h-name">${escapeHtml(h.name)}</div>
             ${h.polarity === 'down' ? '<div class="h-kicker">меньше — лучше</div>' : ''}
-            <div class="h-num"><span class="h-n ${habitNumClass(h)} ${bumped ? 'bump' : ''}">${habitFmt(v)}</span><span class="h-unit">${escapeHtml(habitPlural(v, h.unit))}</span>${float}</div>
+            <div class="h-num"><span class="h-n ${habitNumClass(h)} ${bumped ? 'bump' : ''}">${habitFmt(v)}</span><span class="h-unit">${escapeHtml(habitPlural(v, h.unit))}</span></div>
           </div>
           <div class="h-actions">
             <button type="button" class="h-step" data-hundo="${h.id}" ${habitCanUndo(h) ? '' : 'disabled'} aria-label="Уменьшить">−</button>
